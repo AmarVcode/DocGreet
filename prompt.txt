@@ -1,0 +1,90 @@
+Act as an expert Full-Stack Software Engineer and Medical UI/UX Designer. We are building "DocGreet", an internal web application for a small doctor's clinic receptionist, using a 2-folder structure.
+
+Generate the entire codebase based on the technical specifications and feature sets below. All front-end code must use Tailwind CSS via CDN for responsive styling. 
+
+---
+
+### 🎨 MEDICAL PALETTE & UI DESIGN SYSTEM (CRITICAL)
+Apply a professional clinical, doctor/healthcare-inspired theme across all pages using these exact Tailwind color tokens:
+- Primary Accent (Trust & Cleanliness): Teal / Cyan (`bg-teal-600`, `hover:bg-teal-700`, `text-teal-600`)
+- Secondary Accent (Health & Vitality): Emerald / Mint (`bg-emerald-500`, `text-emerald-700`)
+- Backgrounds: Ultra-clean clinical gray/blue slate (`bg-slate-50`, `bg-slate-100`)
+- Cards & Content Surfaces: Pure crisp white (`bg-white`) with soft borders (`border-slate-200`)
+- Status Badges:
+  * Scheduled: Soft Blue (`bg-blue-50 text-blue-700 border-blue-200`)
+  * Attended: Soft Emerald/Green (`bg-emerald-50 text-emerald-700 border-emerald-200`)
+  * Rescheduled: Soft Amber/Yellow (`bg-amber-50 text-amber-700 border-amber-200`)
+  * Cancelled: Soft Rose/Red (`bg-rose-50 text-rose-700 border-rose-200`)
+
+---
+
+### 📂 SYSTEM STRUCTURE
+
+1. `/frontend` (Standard PHP Hosting - Hostinger/BigRock)
+   - `config.php`: Database connection using MySQLi.
+   - `login.php`: Clean, centered clinic login panel styled with the medical color scheme. Handles secure session initialization.
+   - `logout.php`: Clears the session variables and redirects back to login.
+   - `index.php`: Main Dashboard with structural tabs (Dashboard, Patients, WhatsApp Link). Protected by authentication middleware.
+   - `register.php`: Split-pane layout (Left: Registration & Booking form / Right: Today's scheduled arrivals). Protected by authentication middleware.
+   - `reschedule.php`: Mobile-optimized public landing page accessible via unique URL token allowing patients to pick a new slot (No authentication required).
+   - `update_status.php`: Lightweight endpoint to handle instant AJAX status updates. Protected by authentication middleware.
+
+2. `/backend` (Node.js Workspace running persistently)
+   - `server.js`: Connects to WhatsApp using Baileys, saves raw QR strings to database, runs an auto-reply chatbot listener, and processes an outbound SQL message queue every 5 seconds.
+
+---
+
+### 🗄️ DATABASE SCHEMA (MySQL)
+Generate code that works with this database setup:
+- `users` (id, username UNIQUE, password_hash, name, created_at)
+- `patients` (id, name, phone UNIQUE, created_at)
+- `appointments` (id, patient_id, appointment_date, appointment_time, status ['Scheduled', 'Attended', 'Rescheduled', 'Cancelled'], reschedule_token, updated_at)
+- `message_queue` (id, phone, message, status ['Pending', 'Sent', 'Failed'], created_at)
+- `whatsapp_settings` (id DEFAULT 1, session_status ['Disconnected', 'Connecting', 'Connected'], qr_code_text, updated_at)
+
+*Include an SQL seed query in the setup documentation to insert a default account with username 'admin' and a password hashed via PHP's password_hash().*
+
+---
+
+### 🔒 AUTHENTICATION MIDDLEWARE REQUIREMENT (PHP)
+- Every internal file must start with a session validation block (`session_start()`). If `$_SESSION['user_id']` is absent, execution must instantly redirect the user to `login.php`.
+- Provide a clear, visible "Logout" button inside the main navigation layout that gracefully points to `logout.php`.
+
+---
+
+### 📱 PAGE SPECIFIC UI REQUIREMENTS
+
+1. `login.php` (Authentication Portal):
+   - Center a crisp white card surface against a soft `bg-slate-50` clinical canvas.
+   - The card must feature a medical-style header: a small teal Stethoscope or Cross icon placeholder, the title "DocGreet Portal", and a subtitle "Clinic Management Sign-In".
+   - Input forms should have subtle teal focus rings (`focus:ring-teal-500 focus:border-teal-500`).
+
+2. `index.php` (Main Screen):
+   - Responsive top navigation bar using `bg-white` with a bottom border, showcasing the title "DocGreet" in `text-teal-600 font-bold`, displaying the active user's name, and an elegant logout action link.
+   - A 4-Column Metric Row showing: Total Appointments Today, Attended, Rescheduled, and Cancelled. Each card should have a small colored left-border matching its metric context.
+   - Responsive patient grid table. Rows must feature an interactive HTML status dropdown styled cleanly using the specific color system values for fast visibility.
+
+3. `register.php` (Intake Panel):
+   - Left side: A clean, inviting white card form with fields for Patient Name, Phone Number, Appointment Date, and Time. Use a solid `bg-teal-600` submission button.
+   - Right side: A vertical timeline tracking today's scheduled registrations using teal checkmarks and border lines.
+   - Triggers dynamic unique token generation and pushes formatting payload to the `message_queue` table instantly upon registration.
+
+4. `whatsapp.php` (Session Tab):
+   - Elegant connection status pane with a pulsing indicator dot: Gray for Disconnected, Yellow for Connecting, and Green for Connected.
+   - Displays the Baileys generated QR code accurately inside an emerald-tinted container border using `qrcode.js`.
+
+5. `reschedule.php` (Patient Portal):
+   - Fully responsive, single-column, mobile-first design requiring no login.
+   - Displays a warm header greeting: "Reschedule Your Appointment at DocGreet". Let's them choose a new date/time smoothly, updating the clinic records seamlessly.
+
+---
+
+### ⚙️ BACKEND REQUIREMENT DETAILS (Node.js & Baileys)
+
+Write `backend/server.js` to implement:
+1. Multi-file authentication state preservation saved locally in an `auth_info_baileys` folder.
+2. An event handler for `connection.update` that updates the database status and stringifies the live QR.
+3. An active `messages.upsert` listener for an automated chatbot (Hi/Hello prompts choices, 1 responds with hours, 2 responds with directions).
+4. A 5-second `setInterval` cron worker executing deliveries out of the `message_queue` table and assigning 'Sent' or 'Failed' tracking points.
+
+Please generate clean, fully documented, production-ready code with complete configurations for both project directories.
